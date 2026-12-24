@@ -134,14 +134,9 @@ jobs:
             -e "s|/tmp|$PREFIX/tmp|g"
           sed -i "s|/opt/schily|$PREFIX|g" DEFAULTS/Defaults.linux
           sed -i 's|INSDIR=\s*sbin|INSDIR=bin|' rscsi/Makefile
-          api_level=$(/system/bin/getprop ro.build.version.sdk)
-          if [ "$api_level" -lt 26 ]; then
-            export ac_cv_func_sigset=no
-            export ac_cv_func_getdomainname=no
-          else
-            export ac_cv_func_sigset=yes
-            export ac_cv_func_getdomainname=yes
-          fi
+          # termux-docker is Android 7 (API 24)
+          export ac_cv_func_sigset=no
+          export ac_cv_func_getdomainname=no
           export ac_cv_func_getgrent=yes
           export ac_cv_func_setgrent=yes
           export ac_cv_func_endgrent=yes
@@ -330,14 +325,9 @@ jobs:
             -e "s|/tmp|$PREFIX/tmp|g"
           sed -i "s|/opt/schily|$PREFIX|g" DEFAULTS/Defaults.linux
           sed -i 's|INSDIR=\s*sbin|INSDIR=bin|' rscsi/Makefile
-          api_level=$(/system/bin/getprop ro.build.version.sdk)
-          if [ "$api_level" -lt 26 ]; then
-            export ac_cv_func_sigset=no
-            export ac_cv_func_getdomainname=no
-          else
-            export ac_cv_func_sigset=yes
-            export ac_cv_func_getdomainname=yes
-          fi
+          # termux-docker is Android 7 (API 24)
+          export ac_cv_func_sigset=no
+          export ac_cv_func_getdomainname=no
           export ac_cv_func_getgrent=yes
           export ac_cv_func_setgrent=yes
           export ac_cv_func_endgrent=yes
