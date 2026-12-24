@@ -24,11 +24,11 @@ jobs:
            #- { os: android, arch: aarch64 }
            #- { os: android, arch: armv7 }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: docker
         if: ${{ matrix.arch != 'x86_64' }}
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with:
           platforms: all
 
@@ -178,13 +178,13 @@ jobs:
           ls -l dist
 
       - name: upload packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: schilytools-${{ matrix.os }}-${{ matrix.arch }}
           path: dist/*.tar.zst
 
       - name: upload debug
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: debug-${{ matrix.os }}-${{ matrix.arch }}
           path: |
@@ -203,11 +203,11 @@ jobs:
            - { os: android, arch: aarch64 }
            - { os: android, arch: armv7 }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: docker
         if: ${{ matrix.arch == 'armv7' }}
-        uses: docker/setup-qemu-action@v3
+        uses: docker/setup-qemu-action@v4
         with:
           platforms: all
 
@@ -340,13 +340,13 @@ jobs:
           ls -l dist
 
       - name: upload packages
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: schilytools-${{ matrix.os }}-${{ matrix.arch }}
           path: dist/*.tar.zst
 
       - name: upload debug
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: debug-${{ matrix.os }}-${{ matrix.arch }}
           path: |
@@ -359,7 +359,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: schilytools-*
           merge-multiple: true
