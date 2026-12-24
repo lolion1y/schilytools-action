@@ -137,6 +137,8 @@ jobs:
           # termux-docker is Android 7 (API 24)
           export ac_cv_func_sigset=no
           export ac_cv_func_getdomainname=no
+          # 32-bit Android configure false-positives ftime (no sys/timeb.h)
+          export ac_cv_func_ftime=no
           export ac_cv_func_getgrent=yes
           export ac_cv_func_setgrent=yes
           export ac_cv_func_endgrent=yes
@@ -328,6 +330,8 @@ jobs:
           # termux-docker is Android 7 (API 24)
           export ac_cv_func_sigset=no
           export ac_cv_func_getdomainname=no
+          # 32-bit Android configure false-positives ftime (no sys/timeb.h)
+          export ac_cv_func_ftime=no
           export ac_cv_func_getgrent=yes
           export ac_cv_func_setgrent=yes
           export ac_cv_func_endgrent=yes
