@@ -110,19 +110,16 @@ jobs:
             TERMUX_IMAGE=termux/termux-docker:arm
             TERMUX_PLATFORM=linux/arm/v7
           fi
-          if [ "${{ matrix.arch }}" = 'armv7' ]; then
-            # 32-bit bionic libc aborts when PID > 65535; keep PIDs below that
-            sudo sysctl -w kernel.pid_max=32768
-          fi
           # termux-docker runs as system(1000), make the source tree writable for it
           sudo chown -R 1000:1000 schilytools
           # termux-docker has no /bin (Android devices have /bin -> /system/bin); add it, then drop to system user
+          # 32-bit bionic libc aborts when PID > 65535; set pid_max in the container PID namespace
           docker run --rm --privileged --platform "${TERMUX_PLATFORM}" \
             -v "$PWD/schilytools:/src" \
             -w /src \
             --entrypoint /entrypoint_root.sh \
             "${TERMUX_IMAGE}" \
-            /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
+            /system/bin/sh -c 'ln -s /system/bin /bin && if [ "${{ matrix.arch }}" = armv7 ]; then echo 32768 > /proc/sys/kernel/pid_max; fi && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
           apt update
           apt install -y clang bison libandroid-shmem
           export CC=clang
@@ -303,19 +300,16 @@ jobs:
             TERMUX_IMAGE=termux/termux-docker:arm
             TERMUX_PLATFORM=linux/arm/v7
           fi
-          if [ "${{ matrix.arch }}" = 'armv7' ]; then
-            # 32-bit bionic libc aborts when PID > 65535; keep PIDs below that
-            sudo sysctl -w kernel.pid_max=32768
-          fi
           # termux-docker runs as system(1000), make the source tree writable for it
           sudo chown -R 1000:1000 schilytools
           # termux-docker has no /bin (Android devices have /bin -> /system/bin); add it, then drop to system user
+          # 32-bit bionic libc aborts when PID > 65535; set pid_max in the container PID namespace
           docker run --rm --privileged --platform "${TERMUX_PLATFORM}" \
             -v "$PWD/schilytools:/src" \
             -w /src \
             --entrypoint /entrypoint_root.sh \
             "${TERMUX_IMAGE}" \
-            /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
+            /system/bin/sh -c 'ln -s /system/bin /bin && if [ "${{ matrix.arch }}" = armv7 ]; then echo 32768 > /proc/sys/kernel/pid_max; fi && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
           apt update
           apt install -y clang bison libandroid-shmem
           export CC=clang
