@@ -124,7 +124,7 @@ jobs:
             "${TERMUX_IMAGE}" \
             /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
           apt update
-          apt install -y clang bison
+          apt install -y clang bison libandroid-shmem
           export CC=clang
           cd /src
           export PREFIX="${TERMUX_PREFIX:-$PREFIX}"
@@ -158,9 +158,9 @@ jobs:
           cd psmake
           sh ./MAKE-all
           cd ..
-          ./psmake/smake CCOM=clang CC=clang CCC=clang++ INS_BASE=/src/build/debug INS_RBASE=/src/build/debug
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ VERSION_OS=_Termux LDOPTX=-landroid-shmem INS_BASE=/src/build/debug INS_RBASE=/src/build/debug
           ./psmake/smake CCOM=clang CC=clang CCC=clang++ INS_BASE=/src/build/debug INS_RBASE=/src/build/debug install
-          ./psmake/smake CCOM=clang CC=clang CCC=clang++ STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ VERSION_OS=_Termux LDOPTX=-landroid-shmem STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release
           ./psmake/smake CCOM=clang CC=clang CCC=clang++ STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release install
           clang --version | head -n1 > /src/build/compiler.txt
           EOF
@@ -312,7 +312,7 @@ jobs:
             "${TERMUX_IMAGE}" \
             /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
           apt update
-          apt install -y clang bison
+          apt install -y clang bison libandroid-shmem
           export CC=clang
           cd /src
           export PREFIX="${TERMUX_PREFIX:-$PREFIX}"
@@ -346,9 +346,9 @@ jobs:
           cd psmake
           sh ./MAKE-all
           cd ..
-          ./psmake/smake CCOM=clang CC=clang CCC=clang++ INS_BASE=/src/build/debug INS_RBASE=/src/build/debug
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ VERSION_OS=_Termux LDOPTX=-landroid-shmem INS_BASE=/src/build/debug INS_RBASE=/src/build/debug
           ./psmake/smake CCOM=clang CC=clang CCC=clang++ INS_BASE=/src/build/debug INS_RBASE=/src/build/debug install
-          ./psmake/smake CCOM=clang CC=clang CCC=clang++ STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ VERSION_OS=_Termux LDOPTX=-landroid-shmem STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release
           ./psmake/smake CCOM=clang CC=clang CCC=clang++ STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release install
           clang --version | head -n1 > /src/build/compiler.txt
           EOF
