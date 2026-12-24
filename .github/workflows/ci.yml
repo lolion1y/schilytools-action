@@ -122,11 +122,34 @@ jobs:
             -w /src \
             --entrypoint /entrypoint_root.sh \
             "${TERMUX_IMAGE}" \
-            /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -c "$1"' _ "$(cat <<'EOF'
+            /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
           apt update
           apt install -y clang bison
           export CC=clang
           cd /src
+          export PREFIX="${TERMUX_PREFIX:-$PREFIX}"
+          mkdir -p "$PREFIX/tmp" "$PREFIX/etc"
+          find . -type f | xargs -n 1 sed -i \
+            -e "s|/etc|$PREFIX/etc|g" \
+            -e "s|/tmp|$PREFIX/tmp|g"
+          sed -i "s|/opt/schily|$PREFIX|g" DEFAULTS/Defaults.linux
+          sed -i 's|INSDIR=\s*sbin|INSDIR=bin|' rscsi/Makefile
+          export ac_cv_func_sigset=no
+          export ac_cv_func_getdomainname=no
+          export ac_cv_func_getgrent=yes
+          export ac_cv_func_setgrent=yes
+          export ac_cv_func_endgrent=yes
+          export ac_cv_func_getloadavg=yes
+          export ac_cv_func_valloc=no
+          export ac_cv_func_setreuid=no
+          export ac_cv_func_setresuid=no
+          export ac_cv_func_seteuid=no
+          export ac_cv_func_setuid=no
+          export ac_cv_func_setregid=no
+          export ac_cv_func_setresgid=no
+          export ac_cv_func_setegid=no
+          export ac_cv_func_setgid=no
+          export ac_cv_func_setpgid=no
           # schilytools has no <arch>-linux-clang.rul for 32-bit arm
           sh -c 'cd RULES && sh ./MKLINKS'
           sh -c 'cd TEMPLATES && sh ./MKLINKS'
@@ -287,11 +310,34 @@ jobs:
             -w /src \
             --entrypoint /entrypoint_root.sh \
             "${TERMUX_IMAGE}" \
-            /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -c "$1"' _ "$(cat <<'EOF'
+            /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -ec "$1"' _ "$(cat <<'EOF'
           apt update
           apt install -y clang bison
           export CC=clang
           cd /src
+          export PREFIX="${TERMUX_PREFIX:-$PREFIX}"
+          mkdir -p "$PREFIX/tmp" "$PREFIX/etc"
+          find . -type f | xargs -n 1 sed -i \
+            -e "s|/etc|$PREFIX/etc|g" \
+            -e "s|/tmp|$PREFIX/tmp|g"
+          sed -i "s|/opt/schily|$PREFIX|g" DEFAULTS/Defaults.linux
+          sed -i 's|INSDIR=\s*sbin|INSDIR=bin|' rscsi/Makefile
+          export ac_cv_func_sigset=no
+          export ac_cv_func_getdomainname=no
+          export ac_cv_func_getgrent=yes
+          export ac_cv_func_setgrent=yes
+          export ac_cv_func_endgrent=yes
+          export ac_cv_func_getloadavg=yes
+          export ac_cv_func_valloc=no
+          export ac_cv_func_setreuid=no
+          export ac_cv_func_setresuid=no
+          export ac_cv_func_seteuid=no
+          export ac_cv_func_setuid=no
+          export ac_cv_func_setregid=no
+          export ac_cv_func_setresgid=no
+          export ac_cv_func_setegid=no
+          export ac_cv_func_setgid=no
+          export ac_cv_func_setpgid=no
           # schilytools has no <arch>-linux-clang.rul for 32-bit arm
           sh -c 'cd RULES && sh ./MKLINKS'
           sh -c 'cd TEMPLATES && sh ./MKLINKS'
