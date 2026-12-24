@@ -431,11 +431,11 @@ jobs:
         run: |
           cd dist
           sha256sum *.tar.zst | sort -k2 > SHA256SUMS
-          version="$(sed -n 's/^upstream_commit=//p' *.BUILDINFO | head -n1)"
+          upstream_commit="$(sed -n 's/^upstream_commit=//p' *.BUILDINFO | head -n1)"
           {
-            echo "schilytools version: ${version}"
+            echo "Upstream commit: ${upstream_commit}"
             echo
-            echo "Generated at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "Build at: $(TZ=Asia/Shanghai date +%Y-%m-%dT%H:%M:%S%z)"
           } > ../release-notes.md
           ls -l
 
