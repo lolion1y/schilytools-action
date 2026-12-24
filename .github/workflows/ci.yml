@@ -175,11 +175,12 @@ jobs:
           build="$PWD/schilytools/build"
 
           sudo apt-get update
-          sudo apt-get install -y zstd
+          sudo apt-get install -y zstd binutils
 
           rm -rf dist
           mkdir -p "dist/stage/${name}" "dist/stage-bin/${name}"
 
+          find "$build/release" -type f -exec sh -c 'for f; do [ "$(head -c 4 "$f")" = "$(printf "\177ELF")" ] && objcopy --remove-section .note.gnu.build-id "$f" || true; done' _ {} +
           cp -a "$build/release/." "dist/stage/${name}/"
           for d in bin sbin; do
             if [ -e "$build/release/$d" ]; then
@@ -268,7 +269,7 @@ jobs:
             cd psmake
             sh ./MAKE-all
             cd ..
-            ./psmake/smake 
+            ./psmake/smake
             ./psmake/smake install INS_BASE=../build/debug INS_RBASE=../build/debug
             ./psmake/smake install STRIPFLAGS=-s INS_BASE=../build/release INS_RBASE=../build/release
             gcc --version | head -n1 > "$PWD/build/compiler.txt"
@@ -365,11 +366,12 @@ jobs:
           build="$PWD/schilytools/build"
 
           sudo apt-get update
-          sudo apt-get install -y zstd
+          sudo apt-get install -y zstd binutils
 
           rm -rf dist
           mkdir -p "dist/stage/${name}" "dist/stage-bin/${name}"
 
+          find "$build/release" -type f -exec sh -c 'for f; do [ "$(head -c 4 "$f")" = "$(printf "\177ELF")" ] && objcopy --remove-section .note.gnu.build-id "$f" || true; done' _ {} +
           cp -a "$build/release/." "dist/stage/${name}/"
           for d in bin sbin; do
             if [ -e "$build/release/$d" ]; then
