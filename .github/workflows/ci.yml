@@ -21,7 +21,7 @@ jobs:
            - { os: linux, arch: x86_64 }
            #- { os: linux, arch: aarch64 }
            #- { os: linux, arch: armv7 }
-           - { os: android, arch: aarch64 }
+           #- { os: android, arch: aarch64 }
            - { os: android, arch: armv7 }
     steps:
       - uses: actions/checkout@v4
@@ -110,6 +110,10 @@ jobs:
             TERMUX_IMAGE=termux/termux-docker:arm
             TERMUX_PLATFORM=linux/arm/v7
           fi
+          if [ "${{ matrix.arch }}" = 'armv7' ]; then
+            # 32-bit bionic libc aborts when PID > 65535; keep PIDs below that
+            sudo sysctl -w kernel.pid_max=32768
+          fi
           # termux-docker runs as system(1000), make the source tree writable for it
           sudo chown -R 1000:1000 schilytools
           # termux-docker has no /bin (Android devices have /bin -> /system/bin); add it, then drop to system user
@@ -196,11 +200,13 @@ jobs:
            # - { os: linux, arch: x86_64 }
            - { os: linux, arch: aarch64 }
            - { os: linux, arch: armv7 }
+           - { os: android, arch: aarch64 }
+           - { os: android, arch: armv7 }
     steps:
       - uses: actions/checkout@v4
 
       - name: docker
-        if: ${{ matrix.arch != 'aarch64' && matrix.os != 'android' }}
+        if: ${{ matrix.arch == 'armv7' }}
         uses: docker/setup-qemu-action@v3
         with:
           platforms: all
@@ -208,6 +214,21 @@ jobs:
       - name: clone
         run: |
           git clone https://codeberg.org/schilytools/schilytools.git schilytools
+
+      - name: android patch
+        if: ${{ matrix.os == 'android' }}
+        run: |
+          git clone https://github.com/termux-user-repository/tur.git tur
+          cd schilytools
+          for patch in ../tur/tur-on-device/schilytools/*.patch; do
+            echo "applying ${patch}"
+            git apply "${patch}" || echo "WARNING: ${patch} does not apply, skipped"
+          done
+          # TUR patches rename rmt to srmt; TUR build.sh renames the matching source files too
+          if grep -q '^TARGET=.*srmt' rmt/Makefile.dfl 2>/dev/null; then
+            mv rmt/rmt.dfl rmt/srmt.dfl
+            mv rmt/default-rmt.sample rmt/default-srmt.sample
+          fi
 
       - name: linux make
         if: ${{ matrix.os == 'linux' }}
@@ -240,6 +261,50 @@ jobs:
                        gcc --version | head -n1 > /src/build/compiler.txt && \
                        chown -R $(id -u):$(id -g) ./build"
           fi
+
+      - name: android make
+        if: ${{ matrix.os == 'android' }}
+        run: |
+          if [ "${{ matrix.arch }}" = 'aarch64' ]; then
+            TERMUX_IMAGE=termux/termux-docker:aarch64
+            TERMUX_PLATFORM=linux/arm64
+          elif [ "${{ matrix.arch }}" = 'armv7' ]; then
+            TERMUX_IMAGE=termux/termux-docker:arm
+            TERMUX_PLATFORM=linux/arm/v7
+          fi
+          if [ "${{ matrix.arch }}" = 'armv7' ]; then
+            # 32-bit bionic libc aborts when PID > 65535; keep PIDs below that
+            sudo sysctl -w kernel.pid_max=32768
+          fi
+          # termux-docker runs as system(1000), make the source tree writable for it
+          sudo chown -R 1000:1000 schilytools
+          # termux-docker has no /bin (Android devices have /bin -> /system/bin); add it, then drop to system user
+          docker run --rm --privileged --platform "${TERMUX_PLATFORM}" \
+            -v "$PWD/schilytools:/src" \
+            -w /src \
+            --entrypoint /entrypoint_root.sh \
+            "${TERMUX_IMAGE}" \
+            /system/bin/sh -c 'ln -s /system/bin /bin && exec /entrypoint.sh bash -c "$1"' _ "$(cat <<'EOF'
+          apt update
+          apt install -y clang bison
+          export CC=clang
+          cd /src
+          # schilytools has no <arch>-linux-clang.rul for 32-bit arm
+          sh -c 'cd RULES && sh ./MKLINKS'
+          sh -c 'cd TEMPLATES && sh ./MKLINKS'
+          rul="RULES/$(uname -m)-linux-clang.rul"
+          [ -e "$rul" ] || ln -s i586-linux-clang.rul "$rul"
+          cd psmake
+          sh ./MAKE-all
+          cd ..
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ INS_BASE=/src/build/debug INS_RBASE=/src/build/debug
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ INS_BASE=/src/build/debug INS_RBASE=/src/build/debug install
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release
+          ./psmake/smake CCOM=clang CC=clang CCC=clang++ STRIPFLAGS=-s INS_BASE=/src/build/release INS_RBASE=/src/build/release install
+          clang --version | head -n1 > /src/build/compiler.txt
+          EOF
+          )"
+          sudo chown -R "$(id -u):$(id -g)" schilytools
 
       - name: package
         run: |
