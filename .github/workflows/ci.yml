@@ -134,13 +134,22 @@ jobs:
             -e "s|/tmp|$PREFIX/tmp|g"
           sed -i "s|/opt/schily|$PREFIX|g" DEFAULTS/Defaults.linux
           sed -i 's|INSDIR=\s*sbin|INSDIR=bin|' rscsi/Makefile
-          export ac_cv_func_sigset=no
-          export ac_cv_func_getdomainname=no
+          api_level=$(getprop ro.build.version.sdk 2>/dev/null)
+          case "$api_level" in ''|*[!0-9]*) api_level=0 ;; esac
+          if [ "$api_level" -lt 26 ]; then
+            export ac_cv_func_sigset=no
+            export ac_cv_func_getdomainname=no
+          else
+            export ac_cv_func_sigset=yes
+            export ac_cv_func_getdomainname=yes
+          fi
           export ac_cv_func_getgrent=yes
           export ac_cv_func_setgrent=yes
           export ac_cv_func_endgrent=yes
           export ac_cv_func_getloadavg=yes
           export ac_cv_func_valloc=no
+          # 32-bit Android configure false-positives issetugid; fall back to uid/euid check
+          export ac_cv_func_issetugid=no
           export ac_cv_func_setreuid=no
           export ac_cv_func_setresuid=no
           export ac_cv_func_seteuid=no
@@ -322,13 +331,22 @@ jobs:
             -e "s|/tmp|$PREFIX/tmp|g"
           sed -i "s|/opt/schily|$PREFIX|g" DEFAULTS/Defaults.linux
           sed -i 's|INSDIR=\s*sbin|INSDIR=bin|' rscsi/Makefile
-          export ac_cv_func_sigset=no
-          export ac_cv_func_getdomainname=no
+          api_level=$(getprop ro.build.version.sdk 2>/dev/null)
+          case "$api_level" in ''|*[!0-9]*) api_level=0 ;; esac
+          if [ "$api_level" -lt 26 ]; then
+            export ac_cv_func_sigset=no
+            export ac_cv_func_getdomainname=no
+          else
+            export ac_cv_func_sigset=yes
+            export ac_cv_func_getdomainname=yes
+          fi
           export ac_cv_func_getgrent=yes
           export ac_cv_func_setgrent=yes
           export ac_cv_func_endgrent=yes
           export ac_cv_func_getloadavg=yes
           export ac_cv_func_valloc=no
+          # 32-bit Android configure false-positives issetugid; fall back to uid/euid check
+          export ac_cv_func_issetugid=no
           export ac_cv_func_setreuid=no
           export ac_cv_func_setresuid=no
           export ac_cv_func_seteuid=no
