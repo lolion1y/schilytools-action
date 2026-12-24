@@ -170,6 +170,7 @@ jobs:
           EOF
 
           cat "$build/BUILDINFO"
+          cp "$build/BUILDINFO" "dist/${name}.BUILDINFO"
           tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
             -C dist/stage -cf - "${name}" | zstd -T0 -19 -o "dist/${name}.tar.zst"
           tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
@@ -181,7 +182,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: schilytools-${{ matrix.os }}-${{ matrix.arch }}
-          path: dist/*.tar.zst
+          path: |
+            dist/*.tar.zst
+            dist/*.BUILDINFO
 
       - name: upload debug
         uses: actions/upload-artifact@v7
@@ -332,6 +335,7 @@ jobs:
           EOF
 
           cat "$build/BUILDINFO"
+          cp "$build/BUILDINFO" "dist/${name}.BUILDINFO"
           tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
             -C dist/stage -cf - "${name}" | zstd -T0 -19 -o "dist/${name}.tar.zst"
           tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner \
@@ -343,7 +347,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: schilytools-${{ matrix.os }}-${{ matrix.arch }}
-          path: dist/*.tar.zst
+          path: |
+            dist/*.tar.zst
+            dist/*.BUILDINFO
 
       - name: upload debug
         uses: actions/upload-artifact@v7
@@ -369,17 +375,11 @@ jobs:
         run: |
           cd dist
           sha256sum *.tar.zst | sort -k2 > SHA256SUMS
+          version="$(sed -n 's/^upstream_commit=//p' *.BUILDINFO | head -n1)"
           {
-            echo 'Rolling latest build of schilytools.'
+            echo "schilytools version: ${version}"
             echo
             echo "Generated at: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            echo
-            echo 'Assets:'
-            echo
-            for f in *.tar.zst; do
-              echo "- \`${f}\` ($(stat -c %s "$f") bytes)"
-            done
-            echo '- `SHA256SUMS`'
           } > ../release-notes.md
           ls -l
 
