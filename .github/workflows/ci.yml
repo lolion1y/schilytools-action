@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   x64-build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
@@ -71,7 +71,7 @@ jobs:
             docker run --rm --platform linux/arm/v7 \
               -v $PWD/schilytools:/src \
               -w /src \
-              ubuntu:latest \
+              ubuntu:24.04 \
               bash -c "apt-get update && \
                        apt-get install -y make gcc build-essential && \
                        cd psmake && \
@@ -87,7 +87,7 @@ jobs:
             docker run --rm --platform linux/arm64 \
               -v $PWD/schilytools:/src \
               -w /src \
-              ubuntu:latest \
+              ubuntu:24.04 \
               bash -c "apt-get update && \
                        apt-get install -y make gcc build-essential && \
                        cd psmake && \
@@ -228,7 +228,7 @@ jobs:
             docker run --rm --platform linux/arm/v7 \
               -v $PWD/schilytools:/src \
               -w /src \
-              ubuntu:latest \
+              ubuntu:24.04 \
               bash -c "apt-get update && \
                        apt-get install -y make gcc build-essential && \
                        cd psmake && \
